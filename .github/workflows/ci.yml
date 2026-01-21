@@ -1,0 +1,132 @@
+# =============================================================================
+# DataPilot CI Workflow
+# =============================================================================
+# Linting, type checking, tests, coverage, GUI validation (headless),
+# and wheel builds across supported Python versions.
+# =============================================================================
+
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+env:
+  QT_QPA_PLATFORM: offscreen
+  PYTHONUNBUFFERED: "1"
+
+jobs:
+  build-test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - python-version: "3.11"
+          - python-version: "3.12"
+          - python-version: "3.13"
+          - python-version: "3.14"
+            experimental: true
+          - python-version: "3.15"
+            experimental: true
+
+    continue-on-error: ${{ matrix.experimental || false }}
+
+    steps:
+      # -----------------------------------------------------------------------
+      # Checkout
+      # -----------------------------------------------------------------------
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      # -----------------------------------------------------------------------
+      # Python setup
+      # -----------------------------------------------------------------------
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+
+      # -----------------------------------------------------------------------
+      # System dependencies for headless Qt / GUI
+      # -----------------------------------------------------------------------
+      - name: Install system dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            libegl1 \
+            libgl1 \
+            libxkbcommon-x11-0 \
+            libxcb-cursor0 \
+            xvfb
+
+      # -----------------------------------------------------------------------
+      # Upgrade build tooling
+      # -----------------------------------------------------------------------
+      - name: Upgrade pip and build tools
+        run: |
+          python -m pip install --upgrade pip setuptools wheel build
+
+      # -----------------------------------------------------------------------
+      # Install project dependencies
+      # -----------------------------------------------------------------------
+      - name: Install dependencies
+        run: |
+          pip install -e ".[dev,gui]"
+
+      # -----------------------------------------------------------------------
+      # Ensure .env exists (CI-safe)
+      # -----------------------------------------------------------------------
+      - name: Prepare .env
+        run: |
+          if [ ! -f ".env" ]; then
+            cp .env.example .env
+            echo "✓ .env created from .env.example"
+          fi
+
+      # -----------------------------------------------------------------------
+      # Verify project layout
+      # -----------------------------------------------------------------------
+      - name: Verify package structure
+        run: python scripts/layout_datapilot.py --check
+
+      # -----------------------------------------------------------------------
+      # Linting, formatting, typing (authoritative)
+      # -----------------------------------------------------------------------
+      - name: Run pre-commit
+        run: |
+          pip install pre-commit
+          pre-commit run --all-files --show-diff-on-failure
+
+      # -----------------------------------------------------------------------
+      # Unit & integration tests (GUI headless)
+      # -----------------------------------------------------------------------
+      - name: Run tests
+        run: |
+          xvfb-run -a pytest -v --color=yes --maxfail=1 -m "not stress"
+
+      # -----------------------------------------------------------------------
+      # Stress tests (stable Python only)
+      # -----------------------------------------------------------------------
+      - name: Engine stress tests
+        if: matrix.python-version == '3.12'
+        run: pytest -v -m stress
+
+      # -----------------------------------------------------------------------
+      # Coverage
+      # -----------------------------------------------------------------------
+      - name: Generate coverage
+        run: |
+          pytest \
+            --cov=src/datapilot \
+            --cov-report=term \
+            --cov-report=xml
+
+      # -----------------------------------------------------------------------
+      # Build wheel (sanity check)
+      # -----------------------------------------------------------------------
+      - name: Build wheel
+        run: python -m build --wheel --no-isolation

@@ -1,0 +1,206 @@
+# =============================================================================
+# pyproject.toml - DataPilot (Production-Ready)
+# =============================================================================
+
+# =============================================================================
+# Build system (PEP 517)
+# =============================================================================
+[build-system]
+requires = ["hatchling>=1.21.0"]
+build-backend = "hatchling.build"
+
+# =============================================================================
+# Project metadata (PEP 621)
+# =============================================================================
+[project]
+name = "datapilot"
+version = "1.0.0"
+description = "Local-first Excel and CSV automation tool for cleaning, processing, and reporting data"
+readme = "README.md"
+requires-python = ">=3.11,<3.15"
+
+authors = [
+  { name = "Fredaws", email = "hetfs01@gmail.com" }
+]
+
+license = { text = "MIT" }
+
+classifiers = [
+  "Development Status :: 5 - Production/Stable",
+  "Intended Audience :: End Users/Desktop",
+  "Intended Audience :: Developers",
+  "Topic :: Office/Business :: Financial :: Spreadsheet",
+  "Topic :: Scientific/Engineering :: Information Analysis",
+  "License :: OSI Approved :: MIT License",
+  "Programming Language :: Python :: 3 :: Only",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12"
+]
+
+keywords = [
+  "excel",
+  "csv",
+  "data",
+  "automation",
+  "data-cleaning",
+  "reporting",
+  "etl",
+  "data-pipeline",
+  "automation-pipeline"
+]
+
+# =============================================================================
+# Runtime dependencies
+# =============================================================================
+dependencies = [
+  "pandas>=2.0,<3.0",
+  "numpy>=1.24,<3.0",
+  "openpyxl>=3.1,<4.0",
+  "matplotlib>=3.7,<4.0",
+  "click>=8.1,<9.0",
+  "rich>=13.0,<14.0",
+  "python-dotenv>=1.0,<2.0"
+]
+
+# =============================================================================
+# Optional dependencies
+# =============================================================================
+[project.optional-dependencies]
+gui = [
+  "PyQt6>=6.5,<7.0",
+  "pyqtgraph>=0.13,<0.14",
+  "matplotlib>=3.7,<4.0",
+  "python-dotenv>=1.0,<2.0"
+]
+
+test = [
+  "pytest>=8.0,<9.0",
+  "pytest-cov>=5.0,<6.0",
+  "pytest-qt>=4.5,<5.0"
+]
+
+dev = [
+  "pytest>=8.0,<9.0",
+  "pytest-cov>=5.0,<6.0",
+  "pytest-qt>=4.5,<5.0",
+  "black>=23.12,<25.0",
+  "isort>=5.12,<6.0",
+  "flake8>=6.1,<8.0",
+  "mypy>=1.8,<2.0",
+  "pre-commit>=3.6,<4.0",
+  "build>=1.1,<2.0",
+  "twine>=4.0,<6.0",
+  "types-PyQt6>=6.5,<7.0; python_version < '3.14'"
+]
+
+# =============================================================================
+# Project URLs
+# =============================================================================
+[project.urls]
+Homepage = "https://github.com/hetfs/datapilot"
+Documentation = "https://github.com/hetfs/datapilot#readme"
+Repository = "https://github.com/hetfs/datapilot"
+Issues = "https://github.com/hetfs/datapilot/issues"
+
+# =============================================================================
+# Console scripts (CLI & GUI)
+# =============================================================================
+[project.scripts]
+datapilot = "datapilot.cli:main"
+datapilot-gui = "datapilot.ui.gui:main"
+
+# =============================================================================
+# Demo entry points
+# =============================================================================
+[project.entry-points."datapilot.demos"]
+basic-usage = "datapilot.demos.basic_usage:main"
+gui-demo = "datapilot.demos.gui_demo:main"
+
+# =============================================================================
+# Hatch build configuration
+# =============================================================================
+[tool.hatch.build.targets.wheel]
+packages = ["src/datapilot"]
+include = ["README.md", "LICENSE", "src/datapilot/**/*"]
+
+# =============================================================================
+# Black formatting
+# =============================================================================
+[tool.black]
+line-length = 88
+target-version = ["py311", "py312"]
+include = '\.pyi?$'
+extend-exclude = '''
+/(
+  \.git
+| \.mypy_cache
+| \.tox
+| \.venv
+| build
+| dist
+)/
+'''
+
+# =============================================================================
+# Import sorting (isort)
+# =============================================================================
+[tool.isort]
+profile = "black"
+line_length = 88
+
+# =============================================================================
+# Static typing (mypy)
+# =============================================================================
+[tool.mypy]
+python_version = 3.12
+warn_return_any = true
+warn_unused_configs = true
+disallow_untyped_defs = false
+strict_optional = true
+ignore_missing_imports = true
+check_untyped_defs = false
+exclude = [
+  "^tests/",
+  "^src/datapilot/ui/",
+  "^src/datapilot/gui.py",
+  "^src/datapilot/demos/"
+]
+
+[mypy-PyQt6.*]
+ignore_missing_imports = true
+
+# =============================================================================
+# Pytest configuration
+# =============================================================================
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra --strict-markers --strict-config --maxfail=1"
+python_files = ["test_*.py"]
+markers = [
+  "unit: Fast isolated unit tests",
+  "integration: End-to-end and integration tests",
+  "qt: Qt event loop and widget tests",
+  "gui: GUI tests (Qt required)",
+  "performance: Performance and regression tests",
+  "stress: Stress and load tests"
+]
+
+# =============================================================================
+# Coverage configuration
+# =============================================================================
+[tool.coverage.run]
+source = ["src/datapilot"]
+branch = true
+omit = [
+  "*/tests/*",
+  "*/__pycache__/*",
+  "scripts/*"
+]
+
+[tool.coverage.report]
+show_missing = true
+exclude_lines = [
+  "pragma: no cover",
+  "if __name__ == \"__main__\":",
+  "@(abc\\.)?abstractmethod"
+]

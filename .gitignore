@@ -1,0 +1,74 @@
+# ==============================
+# Python
+# ==============================
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+*.egg-info/
+.installed.cfg
+*.egg
+
+# ==============================
+# Virtual Environments
+# ==============================
+.venv/
+env/
+venv/
+ENV/
+env.bak/
+venv.bak/
+
+# ==============================
+# IDE / Editor
+# ==============================
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# ==============================
+# OS
+# ==============================
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# ==============================
+# Project-specific / data
+# ==============================
+*.xlsx
+*.csv
+*.log
+.env
+.cache/
+.coverage
+htmlcov/
+.pytest_cache/
+.mypy_cache/
+
+# Sample/output files
+sample_*
+output*
+processed_*
+
+# ==============================
+# Build / Distribution / Packaging
+# ==============================
+build/
+dist/
+downloads/
+eggs/
+*.spec
+develop-eggs/
+parts/
+sdist/
+var/
+wheels/
+lib/
+lib64/
